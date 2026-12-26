@@ -1,81 +1,509 @@
 @import "tailwindcss";
+@import "./plain-zero.css";
 
+/*
+ * Colour is reserved for time. Everything on the site is ink on a plain ground, except things that
+ * measure time: load phases, jobs, builds and requests use the flame ramp, from early or quick (--t1)
+ * to late or slow (--t7).
+ */
 :root {
-  --background: #0a0a0a;
-  --foreground: #ededed;
-}
+  color-scheme: light dark;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --ground: #e4eaf1;
+  --raised: #f3f6fa;
+  --track: #d0dae6;
+  --line: #b9c6d6;
+  --ink: #12213a;
+  --ink-soft: #43536d;
+  --band: #12213a;
+
+  --t1: #ffc52e;
+  --t2: #ffaf24;
+  --t3: #ff991f;
+  --t4: #fb7f1d;
+  --t5: #f2621b;
+  --t6: #e3441a;
+  --t7: #cc2c17;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --ground: #101d38;
+    --raised: #172647;
+    --track: #213357;
+    --line: #3a4d76;
+    --ink: #f1f4f8;
+    --ink-soft: #b4c0d2;
+    --band: #0a1429;
+    --t7: #d93a20;
   }
 }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+/* The closing band is dark in both themes. */
+.on-band {
+  --ground: var(--band);
+  --raised: #1c2c4d;
+  --track: #2a3b60;
+  --line: #44567d;
+  --ink: #f1f4f8;
+  --ink-soft: #b4c0d2;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+@media (prefers-contrast: more) {
+  :root,
+  .on-band {
+    --ink-soft: var(--ink);
+    --line: var(--ink);
+  }
 }
 
-::selection {
-  background: #c7f36b;
-  color: #11150d;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+/* On paper everything is dark on white, the closing band included. */
+@media print {
+  :root,
+  .on-band {
+    --ground: #fff;
+    --raised: #f3f6fa;
+    --track: #d0dae6;
+    --line: #b9c6d6;
+    --ink: #12213a;
+    --ink-soft: #43536d;
   }
 }
 
 /*
- * Hero intro pre-state, set by the boot script in layout.tsx before first paint.
- * SiteMotion (GSAP) removes .motion-pending and animates from here. If JS never runs,
- * the fallback animation reveals everything after a short delay.
- * The headline and avatar keep full opacity so they still paint (and count for LCP) immediately.
+ * One file holds every weight and width in use, and a second has the accented letters and symbols. Browsers
+ * only fetch that one for a page that needs it. fonts/build.mjs makes both.
+ *
+ * Until it arrives, text shows in Arial, resized to take up the same room so that lines break in the same
+ * places. Each size-adjust below is how wide the site's own sentences run in Plain Sans, against Arial.
+ * The ascent and descent undo that scaling, which keeps the line height the same.
  */
-@keyframes motion-fallback {
-  to {
-    opacity: 1;
-    transform: none;
+@font-face {
+  font-family: "Plain Sans";
+  src: url("/fonts/plain-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-stretch: 88% 112%;
+  font-display: swap;
+  unicode-range: U+20-7E, U+A0, U+A9, U+B7, U+2011, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026;
+}
+
+@font-face {
+  font-family: "Plain Sans";
+  src: url("/fonts/plain-sans-more.woff2") format("woff2");
+  font-weight: 400 700;
+  font-stretch: 88% 112%;
+  font-display: swap;
+  unicode-range: U+A1-A8, U+AA-B6, U+B8-FF, U+131, U+152-153, U+201A, U+201E, U+2039-203A, U+20AC, U+2122, U+2212;
+}
+
+/* Running text, then data labels. */
+@font-face {
+  font-family: "Plain Sans Fallback";
+  src: local("Arial"), local("ArialMT");
+  font-weight: 400;
+  font-stretch: 100%;
+  size-adjust: 101.2%;
+  ascent-override: 107.7%;
+  descent-override: 31.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Plain Sans Fallback";
+  src: local("Arial"), local("ArialMT");
+  font-weight: 400;
+  font-stretch: 88%;
+  size-adjust: 87.8%;
+  ascent-override: 124.1%;
+  descent-override: 36.4%;
+  line-gap-override: 0%;
+}
+
+/* Bold text and bold labels, then headings, then titles. */
+@font-face {
+  font-family: "Plain Sans Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 600 700;
+  font-stretch: 100%;
+  size-adjust: 102.5%;
+  ascent-override: 106.3%;
+  descent-override: 31.2%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Plain Sans Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 600 700;
+  font-stretch: 88%;
+  size-adjust: 89.0%;
+  ascent-override: 122.5%;
+  descent-override: 36.0%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Plain Sans Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 600 700;
+  font-stretch: 104% 107%;
+  size-adjust: 107.1%;
+  ascent-override: 101.8%;
+  descent-override: 29.9%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Plain Sans Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 600 700;
+  font-stretch: 108% 112%;
+  size-adjust: 111.0%;
+  ascent-override: 98.2%;
+  descent-override: 28.8%;
+  line-gap-override: 0%;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-ground: var(--ground);
+  --color-raised: var(--raised);
+  --color-track: var(--track);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-soft: var(--ink-soft);
+  --font-bytes: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    background: var(--ground);
+  }
+
+  body {
+    color: var(--ink);
+    font-family: "Plain Zero", "Plain Sans", "Plain Sans Fallback", sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    word-spacing: 0.06em;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  input,
+  textarea {
+    word-spacing: inherit;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background: var(--t1);
+    color: #12213a;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .motion-pending [data-hero] {
-    transform: translate3d(0, 18px, 0);
-    animation: motion-fallback 0.6s ease-out 2.5s forwards;
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 87rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
   }
 
-  .motion-pending [data-hero="item"] {
+  .section {
+    padding-block: clamp(3.5rem, 6.5vw, 6rem);
+  }
+
+  /* Some readers set wider letter spacing. Long words may break then, rather than push the page sideways. */
+  .display,
+  .title {
+    overflow-wrap: anywhere;
+  }
+
+  /* Headings use the wide end of the type's width axis, data labels the narrow end. */
+  .display {
+    font-stretch: 112%;
+    font-weight: 700;
+    font-size: clamp(2.625rem, min(6.5vw, 12.5vh), 6rem);
+    line-height: 1;
+    letter-spacing: -0.032em;
+    word-spacing: 0.06em;
+    text-wrap: balance;
+  }
+
+  .title {
+    font-stretch: 110%;
+    font-weight: 700;
+    /* The smallest screens can't fit the longest word at 2rem. */
+    font-size: clamp(min(2rem, 8.6vw), 4vw, 3.25rem);
+    line-height: 1.06;
+    letter-spacing: -0.026em;
+    word-spacing: 0.06em;
+    text-wrap: balance;
+  }
+
+  .heading {
+    font-stretch: 106%;
+    font-weight: 680;
+    font-size: clamp(1.375rem, 2vw, 1.75rem);
+    line-height: 1.2;
+    letter-spacing: -0.016em;
+    word-spacing: 0.09em;
+    text-wrap: balance;
+  }
+
+  .narrow {
+    font-stretch: 88%;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding-inline: 1.25rem;
+    border-radius: 4px;
+    font-weight: 620;
+    white-space: nowrap;
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+    transition: background-color 0.15s, color 0.15s;
+    cursor: pointer;
+  }
+
+  .btn:hover {
+    background: color-mix(in srgb, var(--ink) 10%, transparent);
+  }
+
+  .btn:disabled {
+    background: none;
+    color: var(--ink-soft);
+    cursor: default;
+  }
+
+  .btn-solid {
+    background: var(--ink);
+    color: var(--ground);
+  }
+
+  .btn-solid:hover {
+    background: color-mix(in srgb, var(--ink) 84%, var(--ground));
+  }
+
+  .btn-small {
+    min-height: 2.5rem;
+    padding-inline: 0.875rem;
+    font-size: 0.9375rem;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .btn-small[aria-pressed="true"],
+  .btn-small[aria-checked="true"] {
+    background: var(--ink);
+    color: var(--ground);
+    box-shadow: none;
+  }
+
+  .link {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: var(--line);
+    text-underline-offset: 0.28em;
+    transition: text-decoration-color 0.15s;
+  }
+
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .field {
+    min-height: 2.5rem;
+    border-radius: 4px;
+    background: var(--ground);
+    padding: 0.4rem 0.75rem;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .panel {
+    background: var(--raised);
+    border-radius: 6px;
+  }
+
+  .shot {
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+  }
+
+  /* A range input laid over a strip, so that the strip itself is what you drag. */
+  .scrubber {
+    appearance: none;
+    background: transparent;
+    cursor: ew-resize;
+  }
+
+  .scrubber::-webkit-slider-runnable-track {
+    height: 100%;
+  }
+
+  .scrubber::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.25rem;
+    height: 100%;
+    border: 3px solid var(--ink);
+    border-radius: 4px;
+    box-shadow: 0 0 0 3px var(--raised);
+  }
+
+  .scrubber::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 1.25rem;
+    height: 100%;
+    border: 3px solid var(--ink);
+    border-radius: 4px;
+    background: transparent;
+    box-shadow: 0 0 0 3px var(--raised);
+  }
+
+  /* Hollow while the wanted photo is still on its way, solid once it's here. */
+  .scrubber[data-arrived="true"]::-webkit-slider-thumb {
+    background: var(--ink);
+  }
+
+  .scrubber[data-arrived="true"]::-moz-range-thumb {
+    background: var(--ink);
+  }
+
+  /* A stretch of time, drawn to scale on a track. */
+  .span-track {
+    position: relative;
+    background: var(--track);
+  }
+
+  .span-bar {
+    position: absolute;
+    inset-block: 0;
+    min-width: 3px;
+    border-radius: 1px;
+    transform-origin: left;
+  }
+
+  /* Yellow on a pale track is clear by hue alone, so give the bars an edge when asked for more contrast. */
+  @media (prefers-contrast: more) {
+    .span-bar {
+      box-shadow: 0 0 0 1px var(--ink);
+    }
+  }
+
+  /*
+   * High-contrast themes replace backgrounds and drop shadows, which is what draws the buttons and charts.
+   * So those get real borders, and the bars keep their colours.
+   */
+  @media (forced-colors: active) {
+    .btn,
+    .field,
+    .panel {
+      border: 1px solid;
+    }
+
+    .btn-small[aria-pressed="true"],
+    .btn-small[aria-checked="true"] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    .span-track {
+      outline: 1px solid;
+    }
+
+    .span-bar,
+    .scrubber {
+      forced-color-adjust: none;
+    }
+  }
+}
+
+@media print {
+  body {
+    /* Browsers leave backgrounds out by default, and the charts are drawn with them. */
+    print-color-adjust: exact;
+  }
+
+  .site-header {
+    position: static;
+  }
+
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+
+  header,
+  .panel,
+  .shot {
+    break-inside: avoid;
+  }
+}
+
+/* A hairline under the header once the page has scrolled beneath it. */
+@supports (animation-timeline: scroll()) {
+  .site-header {
+    animation: header-line linear both;
+    animation-timeline: scroll();
+    animation-range: 0 3rem;
+  }
+}
+
+@keyframes header-line {
+  from {
+    box-shadow: 0 1px transparent;
+  }
+  to {
+    box-shadow: 0 1px var(--line);
+  }
+}
+
+@keyframes span-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes appear {
+  from {
     opacity: 0;
   }
 }
 
-/* Keep the dot field soft at the edges so it frames the content rather than sitting behind it. */
-.hero-dots {
-  mask-image: radial-gradient(ellipse 85% 75% at 55% 45%, #000 35%, transparent 100%);
+@keyframes drop-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
 }
 
-/* Availability badge: a soft halo that expands from the status dot. */
 @keyframes status-pulse {
-  0% {
-    opacity: 0.5;
-    transform: scale(1);
-  }
   70%,
   100% {
     opacity: 0;
@@ -83,8 +511,21 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* The load chart replays in order: each bar starts and lasts in proportion to the real timing. */
+  .replay .span-bar {
+    animation: span-grow var(--length) linear var(--delay) backwards;
+  }
+
+  .replay .span-value {
+    animation: appear 0.2s linear var(--delay) backwards;
+  }
+
+  .replay .span-moment {
+    animation: drop-in 0.35s ease-out var(--delay) backwards;
+  }
+
   .status-pulse {
-    animation: status-pulse 2.4s ease-out infinite;
+    animation: status-pulse 2.6s ease-out infinite;
   }
 }

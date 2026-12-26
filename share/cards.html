@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Link preview images</title>
+    <!-- Rendered by build.sh, one card at a time: cards.html?card=home, ?card=konsultech and so on. -->
+    <style>
+      @font-face {
+        font-family: "Plain Sans";
+        src: url("../public/fonts/plain-sans.woff2");
+        font-weight: 400 700;
+        font-stretch: 88% 112%;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: #101d38;
+        color: #f1f4f8;
+        font-family: "Plain Sans", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .card {
+        display: none;
+        position: relative;
+        height: 100%;
+        padding: 56px 64px;
+      }
+      h1 {
+        font-size: 84px;
+        font-weight: 700;
+        font-stretch: 112%;
+        line-height: 1;
+        letter-spacing: -0.032em;
+        word-spacing: 0.06em;
+      }
+      p {
+        font-size: 30px;
+        line-height: 1.3;
+        word-spacing: 0.06em;
+      }
+      strong {
+        font-weight: 640;
+      }
+
+      #home header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 48px;
+      }
+      #home ol {
+        position: absolute;
+        inset: auto 64px 56px;
+        padding: 0;
+        list-style: none;
+      }
+      #home li {
+        height: 24px;
+        margin-top: 8px;
+        background: #213357;
+      }
+      #home li::before {
+        content: "";
+        display: block;
+        height: 100%;
+        margin-left: var(--from);
+        width: var(--for);
+        background: var(--color);
+      }
+      #home ol::after {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 48%;
+        width: 4px;
+        background: #f1f4f8;
+      }
+
+      .project h1 {
+        width: 440px;
+        font-size: 72px;
+      }
+      .project h1 + p {
+        width: 400px;
+        margin-top: 22px;
+        color: #b4c0d2;
+      }
+      .project footer {
+        position: absolute;
+        left: 64px;
+        bottom: 56px;
+      }
+      .project img {
+        position: absolute;
+        inset: 0 0 auto auto;
+        width: 664px;
+        height: 630px;
+        object-fit: cover;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card" id="home">
+      <header>
+        <p><strong>Jonel Chico</strong></p>
+        <p>Senior Software Engineer</p>
+      </header>
+      <h1>I build fast, reliable frontends for B2B SaaS.</h1>
+      <ol>
+        <li style="--from: 0%; --for: 9%; --color: #ffc52e"></li>
+        <li style="--from: 9%; --for: 14%; --color: #ffaf24"></li>
+        <li style="--from: 23%; --for: 8%; --color: #ff991f"></li>
+        <li style="--from: 27%; --for: 14%; --color: #fb7f1d"></li>
+        <li style="--from: 27%; --for: 20%; --color: #f2621b"></li>
+        <li style="--from: 30%; --for: 43%; --color: #e3441a"></li>
+        <li style="--from: 73%; --for: 27%; --color: #d93a20"></li>
+      </ol>
+    </main>
+
+    <main class="card project" id="konsultech">
+      <h1>KonsulTech</h1>
+      <p>Multi-clinic EMR</p>
+      <footer><p><strong>Jonel Chico</strong></p></footer>
+      <img src="../src/app/projects/images/konsultech.webp" style="object-position: left top" alt="" />
+    </main>
+
+    <main class="card project" id="b1t1-shawarma">
+      <h1>B1T1 Shawarma</h1>
+      <p>Franchise brand site</p>
+      <footer><p><strong>Jonel Chico</strong></p></footer>
+      <img src="b1t1.webp" alt="" />
+    </main>
+
+    <main class="card project" id="t-tracker">
+      <h1>T-Tracker</h1>
+      <p>Task manager</p>
+      <footer><p><strong>Jonel Chico</strong></p></footer>
+      <img src="../src/app/projects/images/t-tracker-dashboard.webp" style="object-position: 22% top" alt="" />
+    </main>
+
+    <script>
+      const card = new URLSearchParams(location.search).get("card") ?? "home";
+      document.getElementById(card).style.display = "block";
+    </script>
+  </body>
+</html>
