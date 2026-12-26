@@ -1,87 +1,102 @@
-import Link from "next/link";
-import { FaGithub, FaExternalLinkAlt } from "react-icons/fa";
-import { projectCaseStudies } from "../projects/project-data";
+import { type ProjectCaseStudy, projectCaseStudies } from "../projects/project-data";
+import { Picture } from "./Picture";
+import { ProjectLinks } from "./ProjectLinks";
+import { SealedNote } from "./demos/SealedNote";
+
+const DEMOS = {
+  "sealed-note": SealedNote,
+};
+
+/** The picture takes the full width, with the title and the summary side by side under it. */
+function WideProject({ project }: { project: ProjectCaseStudy }) {
+  const { src, alt, phoneCrop } = project.image;
+  return (
+    <div className="grid gap-8 sm:gap-10">
+      <div className="gap-x-14 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:grid-rows-[auto_1fr]">
+        <Title project={project} />
+        <Summary project={project} className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0" />
+        <Links project={project} />
+      </div>
+      <Picture
+        src={src}
+        alt={alt}
+        sizes={`(min-width: 1392px) 1296px, (min-width: 640px) 92vw, ${phoneCrop ? 130 : 92}vw`}
+        style={{ objectPosition: phoneCrop }}
+        className={`shot order-first ${phoneCrop ? "aspect-[7/8] object-cover sm:aspect-auto" : ""}`}
+      />
+    </div>
+  );
+}
+
+/** The picture sits beside the text, or above it on small screens. */
+function SideBySideProject({ project, pictureLeft }: { project: ProjectCaseStudy; pictureLeft: boolean }) {
+  return (
+    <div
+      className={`grid items-center gap-x-14 gap-y-8 ${
+        pictureLeft
+          ? "lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]"
+          : "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]"
+      }`}
+    >
+      <div>
+        <Title project={project} />
+        <Summary project={project} />
+        <Links project={project} />
+      </div>
+      <Picture
+        src={project.image.src}
+        alt={project.image.alt}
+        sizes="(min-width: 1024px) 54vw, 92vw"
+        className={`shot ${pictureLeft ? "order-first" : "max-lg:order-first"}`}
+      />
+    </div>
+  );
+}
+
+const Title = ({ project }: { project: ProjectCaseStudy }) => (
+  <div>
+    <h3 className="heading">{project.title}</h3>
+    <p className="mt-1">{project.kind}</p>
+  </div>
+);
+
+const Summary = ({ project, className = "" }: { project: ProjectCaseStudy; className?: string }) => (
+  <div className={`mt-4 max-w-[60ch] ${className}`}>
+    <p className="text-soft">{project.summary}</p>
+    <p className="mt-4 text-[0.9375rem]">{project.technologies.join(", ")}</p>
+  </div>
+);
+
+const Links = ({ project }: { project: ProjectCaseStudy }) => (
+  <div className="mt-6">
+    <ProjectLinks project={project} withCaseStudy />
+  </div>
+);
 
 export const ProjectsSection = () => {
+  const sideBySide = projectCaseStudies.filter((project) => !project.wide);
+
   return (
-    <section
-      id="projects"
-      className="px-6 py-20 text-[#f2f4ef] sm:py-28"
-    >
-      <div className="mx-auto max-w-6xl">
-        <div data-reveal className="mb-10 flex flex-col justify-between gap-4 sm:mb-14 sm:flex-row sm:items-end">
-          <div>
-            <p className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-[#c7f36b]">Selected work</p>
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Projects I’m proud of</h2>
-          </div>
-          <p className="max-w-sm text-sm leading-6 text-white/55">
-            A few examples of the products and systems I’ve helped bring to life.
-          </p>
-        </div>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {projectCaseStudies.map((project, index) => (
-            <div key={project.title} data-reveal-item className="flex">
-              <article
-                data-tilt
-                className="group flex flex-1 flex-col rounded-2xl border border-white/10 bg-[#111511] p-6 transition-colors duration-200 hover:border-[#c7f36b]/40 hover:bg-[#141914]"
-              >
-                <div className="mb-7 flex items-center justify-between border-b border-white/10 pb-4">
-                  <span className="text-xs font-medium uppercase tracking-[0.16em] text-white/45">
-                    Project {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span aria-hidden="true" className="text-lg text-[#c7f36b]">↗</span>
-                </div>
-                <h3 className="mb-3 text-xl font-semibold leading-snug tracking-tight text-white">
-                  {project.title}
-                </h3>
-                <p className="mb-6 flex-grow text-sm leading-6 text-white/60">
-                  {project.summary}
-                </p>
-    
-                <div className="mb-6 flex flex-wrap gap-2">
-                  {project.technologies.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-full border border-white/10 px-2.5 py-1 text-xs text-white/60"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-    
-                <div className="mt-auto flex flex-wrap gap-x-5 border-t border-white/10 pt-4">
-                  <Link
-                    href={`/projects/${project.slug}`}
-                    className="inline-flex min-h-11 items-center text-sm font-medium text-white/65 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c7f36b]"
-                  >
-                    Case study
-                  </Link>
-                  {project.liveUrl && (
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#c7f36b] transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c7f36b]"
-                    >
-                      <FaExternalLinkAlt aria-hidden="true" /> Visit site
-                    </a>
-                  )}
-                  {project.repoUrl && (
-                    <a
-                      href={project.repoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-white/65 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c7f36b]"
-                    >
-                      <FaGithub aria-hidden="true" /> Source code
-                    </a>
-                  )}
-                </div>
-              </article>
-            </div>
-          ))}
-        </div>
-      </div>
+    <section id="projects" className="wrap section">
+      <h2 className="title">Projects I’m proud of</h2>
+      {projectCaseStudies.map((project, index) => {
+        const Demo = project.homeDemo && DEMOS[project.homeDemo];
+        return (
+          <article key={project.slug} className={index === 0 ? "mt-12 sm:mt-16" : "mt-24 sm:mt-36"}>
+            {project.wide ? (
+              <WideProject project={project} />
+            ) : (
+              // The picture changes sides from one to the next.
+              <SideBySideProject project={project} pictureLeft={sideBySide.indexOf(project) % 2 === 1} />
+            )}
+            {Demo && (
+              <div className="mt-10 sm:mt-14">
+                <Demo />
+              </div>
+            )}
+          </article>
+        );
+      })}
     </section>
   );
 };
