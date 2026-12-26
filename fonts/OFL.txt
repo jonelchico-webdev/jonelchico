@@ -1,4 +1,4 @@
-build.mjs makes two fonts from open-source ones. The licence asks that changed versions say so and carry
+build.mjs makes three fonts from open-source ones. The licence asks that changed versions say so and carry
 their own names.
 
 Plain Sans, from Hubot Sans: cut down to Latin characters, weights 400 to 700 and widths 88 to 112, with one
@@ -6,6 +6,7 @@ set of kerning for all of them.
 Copyright 2021 The Hubot Sans Project Authors (https://github.com/github/hubot-sans), with Reserved Font Name "Hubot"
 
 Plain Zero, from Mona Sans: cut down to the zero in the same weights and widths, without substitutions.
+Plain Print, from Mona Sans: cut down to Latin characters in three fixed styles, for the CV.
 Copyright 2022 The Mona Sans Project Authors (https://github.com/github/mona-sans), with Reserved Font Name "Mona"
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

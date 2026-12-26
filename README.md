@@ -23,9 +23,13 @@ Then open [localhost:3000](http://localhost:3000).
 | `yarn build`  | Production build. `yarn start` serves it                           |
 | `yarn test`   | Unit tests, on Node's own test runner (Node 22.18 or newer)        |
 | `yarn lint`   | ESLint                                                             |
-| `yarn resume` | Renders `resume/resume.html` to the CV in `public/`                |
+| `yarn resume` | Renders `resume/resume.html` to the CV in `public/` (see below)    |
 | `yarn share`  | Renders `share/cards.html` to the link previews in `public/share/` |
-| `yarn fonts`  | Rebuilds the two fonts. Needs HarfBuzz: `brew install harfbuzz`    |
+| `yarn fonts`  | Rebuilds the fonts. Needs HarfBuzz: `brew install harfbuzz`        |
+
+The CV on the site has no phone number, because this repository is public. For a copy to send with job
+applications, give the number and somewhere outside the repository to save it:
+`yarn resume "<phone number>" ~/Documents/CV.pdf`.
 
 The build uses webpack, because in this version of Next.js it makes about 10 KB less script per page than
 Turbopack does. That's worth measuring again after an upgrade.

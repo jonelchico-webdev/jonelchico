@@ -1,8 +1,9 @@
-// Makes the site's two fonts from the open-source families they're based on:
+// Makes the site's two fonts, and the CV's, from the open-source families they're based on:
 //
 //   public/fonts/plain-sans.woff2        Hubot Sans, cut to the characters, weights and widths in use
 //   public/fonts/plain-sans-more.woff2   Its accented letters and symbols, for pages that turn out to need one
 //   src/app/plain-zero.css               Mona Sans, cut to its zero, which has no slash
+//   resume/fonts.css                     Mona Sans in three fixed styles, for the CV
 //
 // Needs hb-subset, which comes with HarfBuzz: brew install harfbuzz
 import { execFileSync } from "node:child_process";
@@ -176,6 +177,28 @@ try {
 }
 `,
   );
+
+  // Chrome can only put a variable font into a PDF as drawings of its letters. Fixed styles go in as real fonts.
+  const print = [
+    { family: "Plain Print", weight: 400, width: 95 },
+    { family: "Plain Print", weight: 640, width: 95 },
+    { family: "Plain Print Wide", weight: 700, width: 112 },
+  ].map(({ family, weight, width }) => {
+    const tables = subset(mona, { characters: TEXT, features: "ccmp,kern", style: `wght=${weight} wdth=${width}` });
+    rename(tables, family);
+    const data = woff2(tables).toString("base64");
+    return `@font-face {
+  font-family: "${family}";
+  src: url("data:font/woff2;base64,${data}") format("woff2");
+  font-weight: ${weight};
+}
+`;
+  });
+  writeFileSync(
+    join(root, "resume/fonts.css"),
+    `/* The CV's fonts, cut down from Mona Sans by fonts/build.mjs. They're in here because Chrome won't load font files next to a page it opens from disk. */\n${print.join("")}`,
+  );
+
   console.log(`Plain Sans ${text.length} bytes and ${more.length} more, Plain Zero ${woff2(zero).length} bytes`);
 } finally {
   rmSync(temp, { recursive: true });
